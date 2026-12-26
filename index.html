@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1746c8">
+  <title>Kwari E-Market | Certificate Verification</title>
+  <style>
+    :root { --blue:#1746c8; --navy:#102d70; --gold:#aa801c; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; padding:28px 16px 48px;
+      font-family:Arial,Helvetica,sans-serif; color:#17233b;
+      background:#f2f6fc;
+    }
+    .shell { width:min(760px,100%); margin:0 auto; }
+    header { text-align:center; margin:10px 0 24px; }
+    .brand { color:var(--navy); font-size:clamp(24px,5vw,34px); font-weight:800; letter-spacing:.02em; }
+    .tagline { color:#9a741c; margin-top:6px; font-style:italic; }
+    .panel {
+      background:white; border-radius:18px; padding:clamp(20px,4vw,34px);
+      box-shadow:0 12px 35px rgba(22,48,91,.10);
+    }
+    h1 { margin:0 0 8px; text-align:center; font-size:clamp(22px,4vw,30px); color:var(--navy); }
+    .intro { text-align:center; color:#64748b; line-height:1.55; margin:0 0 24px; }
+    label { display:block; font-weight:700; margin:0 0 8px; }
+    input {
+      display:block; width:100%; min-height:52px; border:1px solid #cbd5e1;
+      border-radius:10px; padding:13px 15px; font-size:16px; outline:none;
+    }
+    input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(23,70,200,.12); }
+    button {
+      width:100%; border:0; border-radius:10px; min-height:52px; margin-top:14px;
+      background:var(--blue); color:white; font-size:16px; font-weight:700;
+      cursor:pointer; padding:12px 18px;
+    }
+    button:disabled { opacity:.65; cursor:wait; }
+    .message { min-height:24px; margin:16px 0 0; text-align:center; line-height:1.5; }
+    .error { color:#b42318; } .success { color:#176b45; }
+    .result { display:none; margin-top:24px; border-top:1px solid #e2e8f0; padding-top:22px; }
+    .result h2 { text-align:center; font-size:19px; color:var(--navy); margin:0 0 14px; }
+    .download { background:#176b45; }
+    .note { text-align:center; color:#64748b; font-size:12px; line-height:1.5; margin:18px 0 0; }
+    footer { text-align:center; color:#7b8799; font-size:12px; margin-top:20px; }
+
+    /* Certificate preview uses the supplied image without altering its artwork. */
+    .certificate-wrap { width:100%; overflow:hidden; background:#eaf1fb; }
+    .certificate {
+      position:relative; width:100%; aspect-ratio:1448 / 1024;
+      background:url("assets/certificate-template.png") center/100% 100% no-repeat;
+      color:var(--navy);
+    }
+    .recipient {
+      position:absolute; left:12%; width:76%; top:52.1%;
+      transform:translateY(-50%); text-align:center;
+      font-family:Arial,Helvetica,sans-serif; font-size:clamp(15px,3.1vw,36px);
+      line-height:1.15; font-weight:700; color:#173c9c;
+      overflow-wrap:anywhere;
+    }
+    .cert-no {
+      position:absolute; left:0; right:0; bottom:7.1%; text-align:center;
+      font-size:clamp(8px,1.45vw,16px); letter-spacing:.06em; color:#334766;
+    }
+    .print-area { display:none; }
+
+    @media print {
+      @page { size:A4 landscape; margin:0; }
+      html, body { width:297mm; height:210mm; margin:0!important; padding:0!important; background:white; }
+      body * { visibility:hidden!important; }
+      .print-area, .print-area * { visibility:visible!important; }
+      .print-area {
+        display:block!important; position:absolute; left:0; top:0;
+        width:297mm; height:210mm; overflow:hidden;
+      }
+      .certificate {
+        width:297mm; height:210mm; aspect-ratio:auto;
+        -webkit-print-color-adjust:exact; print-color-adjust:exact;
+      }
+      .recipient { font-size:8.2mm; }
+      .cert-no { font-size:3.7mm; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">KWARI E-MARKET</div>
+      <div class="tagline">Trade Kwari, Clothe The World</div>
+    </header>
+
+    <section class="panel" id="lookupPanel">
+      <h1>Certificate Verification</h1>
+      <p class="intro">Enter your full name as it was registered by the Kwari E-Market outreach organisers.</p>
+      <form id="verifyForm">
+        <label for="fullName">Full name</label>
+        <input id="fullName" name="fullName" type="text" maxlength="100"
+               placeholder="Enter your full name" autocomplete="name" required>
+        <button id="verifyButton" type="submit">VERIFY &amp; GET CERTIFICATE</button>
+      </form>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+
+      <section class="result" id="result">
+        <h2>Congratulations! Your name has been verified.</h2>
+        <div class="certificate-wrap">
+          <div class="certificate" id="certificatePreview">
+            <div class="recipient" id="previewName"></div>
+            <div class="cert-no" id="previewNumber"></div>
+          </div>
+        </div>
+        <button class="download" id="downloadButton" type="button">DOWNLOAD CERTIFICATE (PDF)</button>
+        <p class="note">When the print window opens, choose “Save as PDF”, paper size A4, and Landscape orientation. Enable background graphics if that option is shown.</p>
+      </section>
+    </section>
+    <footer>KWARI E-MARKET VOLUNTEER CERTIFICATE PORTAL</footer>
+  </main>
+
+  <div class="print-area" id="printArea" aria-hidden="true">
+    <div class="certificate">
+      <div class="recipient" id="printName"></div>
+      <div class="cert-no" id="printNumber"></div>
+    </div>
+  </div>
+
+  <script>
+    // VERIFIED VOLUNTEERS — add or edit names in this list.
+    // Matching ignores upper/lower case and extra spaces.
+    const VERIFIED_VOLUNTEERS = [
+      "Sani Fiddala",
+      "Maryam Ismail",
+      "Ahmad Abubakar"
+    ];
+
+    function normaliseName(value) {
+      return value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+    }
+
+    function certificateNumber(index) {
+      return "KEM-VOL-" + String(index + 1).padStart(3, "0");
+    }
+
+    const form = document.getElementById("verifyForm");
+    const input = document.getElementById("fullName");
+    const message = document.getElementById("message");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+      const entered = input.value.trim().replace(/\s+/g, " ");
+      const index = VERIFIED_VOLUNTEERS.findIndex(
+        name => normaliseName(name) === normaliseName(entered)
+      );
+
+      result.style.display = "none";
+      message.className = "message";
+
+      if (!entered) {
+        message.textContent = "Please enter your full name.";
+        message.classList.add("error");
+        return;
+      }
+
+      if (index === -1) {
+        message.textContent = "We couldn't verify that name. Please check the spelling or contact the event organisers.";
+        message.classList.add("error");
+        return;
+      }
+
+      const officialName = VERIFIED_VOLUNTEERS[index];
+      const certNo = certificateNumber(index);
+
+      document.getElementById("previewName").textContent = officialName;
+      document.getElementById("printName").textContent = officialName;
+      document.getElementById("previewNumber").textContent = "Certificate No: " + certNo;
+      document.getElementById("printNumber").textContent = "Certificate No: " + certNo;
+
+      message.textContent = "Verified successfully.";
+      message.classList.add("success");
+      result.style.display = "block";
+      result.scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+
+    document.getElementById("downloadButton").addEventListener("click", function() {
+      window.print();
+    });
+  </script>
+</body>
+</html>
