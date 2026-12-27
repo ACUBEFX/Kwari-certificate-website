@@ -184,7 +184,7 @@
       position: absolute;
       left: 12%;
       width: 76%;
-      top: 48.6%;
+      top: 45.5%;
       transform: translateY(-50%);
       text-align: center;
       font-family: Arial, Helvetica, sans-serif;
@@ -242,6 +242,17 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
+
+      .certificate::after {
+  content: "";
+  position: absolute;
+  left: 34%;
+  width: 32%;
+  bottom: 1.5%;
+  height: 4%;
+  background: white;
+  z-index: 2;
+        }
 
       .recipient {
         font-size: 8.2mm;
