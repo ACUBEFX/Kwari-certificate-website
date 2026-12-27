@@ -5,7 +5,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1746c8">
-
   <title>Kwari E-Market | Certificate Verification</title>
 
   <style>
@@ -161,7 +160,7 @@
       margin-top: 20px;
     }
 
-    /* Certificate template */
+    /* Certificate design */
 
     .certificate-wrap {
       width: 100%;
@@ -178,7 +177,7 @@
       color: var(--navy);
     }
 
-    /* Recipient name positioning */
+    /* Recipient name */
 
     .recipient {
       position: absolute;
@@ -193,16 +192,44 @@
       font-weight: 700;
       color: #173c9c;
       overflow-wrap: anywhere;
+      z-index: 3;
+    }
+
+    /* Cover the old number printed on the image */
+
+    .certificate::after {
+      content: "";
+      position: absolute;
+      left: 30%;
+      width: 40%;
+      bottom: 1.3%;
+      height: 4.5%;
+      background: #fff;
+      z-index: 2;
+    }
+
+    /* New automatically generated number */
+
+    .certificate-number {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2.1%;
+      text-align: center;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(8px, 1.45vw, 16px);
+      letter-spacing: .04em;
+      color: #334766;
+      z-index: 3;
     }
 
     .print-area {
       display: none;
     }
 
-    /* PDF printing */
+    /* Printing */
 
     @media print {
-
       @page {
         size: A4 landscape;
         margin: 0;
@@ -243,19 +270,12 @@
         print-color-adjust: exact;
       }
 
-      .certificate::after {
-  content: "";
-  position: absolute;
-  left: 34%;
-  width: 32%;
-  bottom: 1.5%;
-  height: 4%;
-  background: white;
-  z-index: 2;
-        }
-
       .recipient {
         font-size: 8.2mm;
+      }
+
+      .certificate-number {
+        font-size: 3.7mm;
       }
     }
   </style>
@@ -314,11 +334,16 @@
 
         <div class="certificate-wrap">
 
-          <div class="certificate" id="certificatePreview">
+          <div class="certificate">
 
             <div
               class="recipient"
               id="previewName"
+            ></div>
+
+            <div
+              class="certificate-number"
+              id="previewNumber"
             ></div>
 
           </div>
@@ -349,9 +374,9 @@
 
   </main>
 
-  <!-- Separate A4 certificate for printing -->
+  <!-- Printable certificate -->
 
-  <div class="print-area" id="printArea" aria-hidden="true">
+  <div class="print-area" id="printArea">
 
     <div class="certificate">
 
@@ -360,14 +385,19 @@
         id="printName"
       ></div>
 
+      <div
+        class="certificate-number"
+        id="printNumber"
+      ></div>
+
     </div>
 
   </div>
 
   <script>
 
-    // APPROVED VOLUNTEERS
-    // Add verified names inside this list.
+    // VERIFIED VOLUNTEERS
+    // Add new names to this list.
 
     const VERIFIED_VOLUNTEERS = [
       "Sani Fiddala",
@@ -375,8 +405,7 @@
       "Ahmad Abubakar"
     ];
 
-    // Normalise names to ignore capitalisation
-    // and extra spaces.
+    // Standardise names for matching.
 
     function normaliseName(value) {
       return value
@@ -385,12 +414,18 @@
         .toLowerCase();
     }
 
+    // Generate certificate number.
+
+    function certificateNumber(index) {
+      return "KEM-VOL-" + String(index + 1).padStart(3, "0");
+    }
+
     const form = document.getElementById("verifyForm");
     const input = document.getElementById("fullName");
     const message = document.getElementById("message");
     const result = document.getElementById("result");
 
-    // VERIFY VOLUNTEER
+    // Volunteer verification.
 
     form.addEventListener("submit", function(event) {
 
@@ -408,43 +443,40 @@
       message.className = "message";
 
       if (!entered) {
-
         message.textContent = "Please enter your full name.";
         message.classList.add("error");
-
         return;
       }
 
       if (index === -1) {
-
         message.textContent =
           "We couldn't verify that name. Please check the spelling or contact the event organisers.";
 
         message.classList.add("error");
-
         return;
       }
 
-      // Official registered name
-
       const officialName = VERIFIED_VOLUNTEERS[index];
+      const certNo = certificateNumber(index);
 
-      // Display name on preview certificate
+      // Preview certificate.
 
       document.getElementById("previewName").textContent =
         officialName;
 
-      // Display same name on printable certificate
+      document.getElementById("previewNumber").textContent =
+        "Certificate No: " + certNo;
+
+      // Printable certificate.
 
       document.getElementById("printName").textContent =
         officialName;
 
-      // Success message
+      document.getElementById("printNumber").textContent =
+        "Certificate No: " + certNo;
 
       message.textContent = "Verified successfully.";
       message.classList.add("success");
-
-      // Reveal certificate
 
       result.style.display = "block";
 
@@ -455,14 +487,12 @@
 
     });
 
-    // DOWNLOAD CERTIFICATE
+    // Download certificate as PDF using browser print.
 
     document
       .getElementById("downloadButton")
       .addEventListener("click", function() {
-
         window.print();
-
       });
 
   </script>
